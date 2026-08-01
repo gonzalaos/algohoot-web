@@ -9,11 +9,13 @@ export const Navigation = () => {
       <Route path="/">
         <HomeScreen />
       </Route>
-      <Route path="/lobby/host">
-        <LobbyHostScreen />
+
+      <Route path="/lobby/host/:roomCode">
+        {(params) => <LobbyHostScreen roomCode={params?.roomCode} />}
       </Route>
-      <Route path="/lobby/guest">
-        <LobbyGuestScreen />
+
+      <Route path="/lobby/guest/:roomCode">
+        {(params) => <LobbyGuestScreen roomCode={params?.roomCode} />}
       </Route>
     </Switch>
   );

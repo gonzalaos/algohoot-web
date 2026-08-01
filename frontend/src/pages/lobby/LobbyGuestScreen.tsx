@@ -1,21 +1,38 @@
+import { useEffect, useState } from "react";
 import { LobbyLayout } from "./components/LobbyLayout";
 import styles from "./LobbyScreen.module.css";
+import { socket } from "@/config/socket";
 
 interface LobbyGuestScreenProps {
   roomCode?: string;
-  players?: string[];
 }
 
-export function LobbyGuestScreen({
-  roomCode = "AX729B",
-  players = ["Anfitrión", "Tú", "Paco_Gamer"],
-}: LobbyGuestScreenProps) {
+export function LobbyGuestScreen({ roomCode }: LobbyGuestScreenProps) {
+  const [playerCount, setPlayerCount] = useState(0);
+
+  useEffect(() => {
+    socket.emit("get_lobby_info", roomCode);
+
+    socket.on("lobby_info", (data) => {
+      setPlayerCount(data.players.length);
+    });
+
+    socket.on("player_joined", (data) => {
+      setPlayerCount(data.players.length);
+    });
+
+    return () => {
+      socket.off("lobby_info");
+      socket.off("player_joined");
+    };
+  }, [roomCode]);
+
   return (
     <LobbyLayout
       title="SALA DE ESPERA"
       subtitle="Esperando a que el anfitrión comience"
-      roomCode={roomCode}
-      playerCount={players.length}
+      roomCode={roomCode || "CARGANDO..."}
+      playerCount={playerCount}
     >
       <div className={styles.waitingContainer}>
         <svg
